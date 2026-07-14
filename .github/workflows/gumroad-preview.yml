@@ -1,0 +1,35 @@
+name: Gumroad Preview
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - 'landing.html'
+
+jobs:
+  preview:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v3
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v3
+        with:
+          node-version: '18'
+
+      - name: Install Gumroad CLI
+        run: npm install -g gumroad-cli
+
+      - name: Run Gumroad Preview
+        env:
+          GUMROAD_TOKEN: ${{ secrets.GUMROAD_TOKEN }}
+        run: gumroad products page preview nfsgko ./landing.html --json --no-input --non-interactive
+
+      - name: Upload preview results
+        if: always()
+        uses: actions/upload-artifact@v3
+        with:
+          name: gumroad-preview-results
+          path: ./
